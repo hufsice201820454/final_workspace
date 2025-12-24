@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"c:\\\\workspace\" -Recurse -Include \"*.png\", \"*.jpg\", \"*.jpeg\", \"*.gif\", \"*.svg\", \"*.ico\" -ErrorAction SilentlyContinue)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Get-ChildItem -Path \"c:\\\\workspace\" -Recurse -Directory -Include \"venv\", \"env\", \".venv\", \"__pycache__\", \".pytest_cache\" -ErrorAction SilentlyContinue)",
+      "Bash(Get-ChildItem -Path \"c:\\\\workspace\" -Recurse -Include \"*.pyc\", \"*.pyo\" -ErrorAction SilentlyContinue)",
+      "Bash(Get-ChildItem -Path \"c:\\\\workspace\" -Recurse -Directory -Include \"node_modules\", \"dist\", \"build\", \".next\" -ErrorAction SilentlyContinue)",
+      "Bash(cat:*)",
+      "Bash(find:*)",
+      "Bash(git rm:*)"
+    ]
+  }
+}

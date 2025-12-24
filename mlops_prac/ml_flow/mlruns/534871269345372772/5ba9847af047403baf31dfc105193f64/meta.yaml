@@ -1,0 +1,14 @@
+artifact_uri: file:///c:/workspace/mlops_prac/ml_flow/mlruns/534871269345372772/5ba9847af047403baf31dfc105193f64/artifacts
+end_time: 1760402881134
+entry_point_name: ''
+experiment_id: '534871269345372772'
+lifecycle_stage: active
+run_id: 5ba9847af047403baf31dfc105193f64
+run_name: overjoyed-cod-901
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1760402849455
+status: 3
+tags: []
+user_id: SKAX

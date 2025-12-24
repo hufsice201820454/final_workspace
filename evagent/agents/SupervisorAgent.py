@@ -1,19 +1,4 @@
 ﻿# -*- coding: utf-8 -*-
-"""
-SupervisorAgent
-
-- Runs 4 sub-agents in parallel (async)
-- Validates each agent's output using LLM
-- Retries failed agents (max 2 retries)
-- Returns 1 if all validations pass, 0 with error info if failed
-
-LangGraph flow:
-    run_agents (parallel) -> validate_results -> [conditional: retry or finish]
-
-Requirements:
-    - All 4 agents must be importable
-    - OPENAI_API_KEY in environment
-"""
 
 from __future__ import annotations
 
@@ -37,10 +22,6 @@ except ImportError:
     from StockAnalyzerAgent import run_stock_analysis
     from ESGAgent import run_esg_agent
 
-
-# ---------------------------------------------------------
-# Load env from ../.env
-# ---------------------------------------------------------
 def _load_env_from_dotenv() -> None:
     if os.getenv("OPENAI_API_KEY"):
         return
@@ -64,10 +45,6 @@ def _load_env_from_dotenv() -> None:
 
 _load_env_from_dotenv()
 
-
-# ---------------------------------------------------------
-# OpenAI helper
-# ---------------------------------------------------------
 def _call_openai(messages: List[Dict[str, str]], model: str = "gpt-4o-mini", temperature: float = 0.3) -> str:
     """Call OpenAI Chat API; return assistant message content."""
     from urllib import request
@@ -94,9 +71,6 @@ def _call_openai(messages: List[Dict[str, str]], model: str = "gpt-4o-mini", tem
         return f"Error: {e}"
 
 
-# ---------------------------------------------------------
-# Validation Prompts
-# ---------------------------------------------------------
 VALIDATION_PROMPT = """You are a quality control analyst. Check if the agent output contains all required evaluation metrics.
 
 Agent: {agent_name}
@@ -113,10 +87,6 @@ Respond with ONLY a JSON object:
 }}
 """
 
-
-# ---------------------------------------------------------
-# State Definition
-# ---------------------------------------------------------
 class SupervisorState(TypedDict):
     companies: List[str]  # OEM companies to analyze
     regions: List[str]    # Regions for ESG analysis
@@ -137,9 +107,6 @@ class SupervisorState(TypedDict):
     error_log: Dict[str, str]  # {agent_name: error_message}
 
 
-# ---------------------------------------------------------
-# Agent Runners (async wrappers)
-# ---------------------------------------------------------
 async def run_tech_async(company: str, out_dir: str) -> Dict[str, Any]:
     """Run TechSearchAgent asynchronously"""
     loop = asyncio.get_event_loop()
@@ -168,10 +135,6 @@ async def run_esg_async(regions: List[str], oems: List[str], out_dir: str) -> Di
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(None, run_esg_agent, regions, oems, out_dir)
 
-
-# ---------------------------------------------------------
-# Validation Functions
-# ---------------------------------------------------------
 def validate_tech_results(results: Dict[str, Any]) -> Dict[str, Any]:
     """Validate TechSearchAgent output (single or multi-company)."""
     required_eval_keys = ["TRL", "MRL", "CRAAP", "Materiality", "ISSB", "OTA_Compliance"]
@@ -274,10 +237,6 @@ def validate_esg_results(results: Dict[str, Any]) -> Dict[str, Any]:
         "error_message": f"Missing required fields: {', '.join(missing)}" if missing else ""
     }
 
-
-# ---------------------------------------------------------
-# Nodes
-# ---------------------------------------------------------
 async def run_agents_parallel(state: SupervisorState) -> SupervisorState:
     """Run all 4 agents in parallel"""
     companies = state["companies"]
@@ -457,10 +416,6 @@ def finalize_status(state: SupervisorState) -> SupervisorState:
     
     return new
 
-
-# ---------------------------------------------------------
-# Graph Assembly
-# ---------------------------------------------------------
 def compile_supervisor_graph():
     from langgraph.graph import StateGraph
     
@@ -490,35 +445,13 @@ def compile_supervisor_graph():
     return graph.compile()
 
 
-# ---------------------------------------------------------
-# Public Runner
-# ---------------------------------------------------------
+
 def run_supervisor(
     companies: List[str],
     regions: Optional[List[str]] = None,
     out_dir: Optional[str] = None
 ) -> Dict[str, Any]:
-    """
-    Run SupervisorAgent to coordinate all sub-agents.
-    
-    Args:
-        companies: List of OEM company names to analyze
-        regions: List of region codes for ESG analysis (default: ["KR", "CN", "JP", "EU", "US"])
-        out_dir: Output directory (default: ../outputs)
-    
-    Returns:
-        {
-            "final_status": 1 or 0,
-            "validation_status": {agent: bool},
-            "error_log": {agent: error_message},
-            "companies": [...],
-            "regions": [...],
-            "tech_results": {...},
-            "valuechain_results": {...},
-            "stock_results": {...},
-            "esg_results": {...}
-        }
-    """
+
     base_dir = os.path.dirname(os.path.abspath(__file__))
     resolved_out = out_dir or os.path.normpath(os.path.join(base_dir, "..", "outputs"))
     os.makedirs(resolved_out, exist_ok=True)

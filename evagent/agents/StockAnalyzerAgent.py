@@ -1,23 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
 # -*- coding: utf-8 -*-
-"""
-StockAnalyzerAgent
-
-1. Loads allowed_companies.json whitelist
-2. For OEMs: Individual stock charts (PNG)
-3. For Suppliers (Battery/HVAC): Merged charts by category (PNG)
-4. Analyzes market trends with LLM:
-   - OEM trend (up=1, down=0)
-   - Supplier trend (up=1, down=0)
-   - Correlation (both up=1, one up/one down=0.5, both down=0)
-5. Returns structured JSON with charts, data, scores, and market summary
-
-Outputs saved under `outputs/`:
-- stock_OEM_{ticker}_{timestamp}.png (individual OEM charts)
-- stock_Battery_merged_{timestamp}.png (all battery suppliers)
-- stock_HVAC_merged_{timestamp}.png (all HVAC suppliers)
-- stock_analysis.json (structured data + scores)
-"""
 from __future__ import annotations
 
 import os
@@ -85,11 +67,6 @@ def _fmt_currency(v: Optional[float]) -> str:
     except Exception:
         return "-"
 
-
-# -------------------------
-# Data Fetching
-# -------------------------
-
 def fetch_stock_data(ticker: str, period: str = "3mo") -> Optional[Dict[str, Any]]:
     """Fetch 90-day price data and basic info for a ticker.
     
@@ -153,11 +130,6 @@ def fetch_stock_data(ticker: str, period: str = "3mo") -> Optional[Dict[str, Any
     except Exception as e:
         print(f"Error fetching {ticker}: {e}")
         return None
-
-
-# -------------------------
-# Chart Generation
-# -------------------------
 
 def create_individual_chart(data: Dict[str, Any], company_name: str, out_dir: str) -> str:
     """Create individual stock chart for OEM companies."""
@@ -233,11 +205,6 @@ def create_merged_chart(data_list: List[Dict[str, Any]], category: str, out_dir:
     
     return png_path
 
-
-# -------------------------
-# Analysis & Scoring
-# -------------------------
-
 def analyze_market_trend(oem_data: List[Dict[str, Any]], 
                         supplier_data: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Analyze overall market trends based on 90-day price changes.
@@ -278,10 +245,6 @@ def analyze_market_trend(oem_data: List[Dict[str, Any]],
         "supplier_avg_change_pct": round(supplier_avg, 2)
     }
 
-
-# -------------------------
-# LLM Evaluation
-# -------------------------
 
 STOCK_EVALUATION_PROMPT = """You are a financial analyst evaluating the electric vehicle (EV) market trends.
 
@@ -414,24 +377,7 @@ def _basic_market_evaluation(trend_analysis: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-# -------------------------
-# Main Pipeline
-# -------------------------
-
 def run_stock_analysis(llm=None, out_dir: Optional[str] = None) -> Dict[str, Any]:
-    """
-    Main pipeline for stock analysis.
-    
-    Returns:
-        {
-            "oem_charts": {ticker: path, ...},
-            "supplier_charts": {"Battery": path, "HVAC": path},
-            "oem_data": [...],
-            "supplier_data": [...],
-            "trend_indicators": {...},
-            "llm_evaluation": {...}
-        }
-    """
     if yf is None or plt is None:
         raise RuntimeError("yfinance and matplotlib required. pip install yfinance matplotlib")
     

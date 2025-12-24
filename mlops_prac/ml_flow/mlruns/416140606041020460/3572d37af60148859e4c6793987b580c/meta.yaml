@@ -1,0 +1,14 @@
+artifact_uri: file:///c:/workspace/mlops_prac/ml_flow/mlruns/416140606041020460/3572d37af60148859e4c6793987b580c/artifacts
+end_time: 1760403389652
+entry_point_name: ''
+experiment_id: '416140606041020460'
+lifecycle_stage: active
+run_id: 3572d37af60148859e4c6793987b580c
+run_name: amazing-sloth-479
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1760403321510
+status: 3
+tags: []
+user_id: SKAX

@@ -1,4 +1,8 @@
-.env# Python
+.env
+*.env
+.claude/
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
@@ -25,3 +29,8 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Node
+node_modules/
+frontend/node_modules/
+package-lock.json

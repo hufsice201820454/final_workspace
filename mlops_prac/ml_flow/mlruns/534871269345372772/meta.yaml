@@ -1,0 +1,6 @@
+artifact_location: file:///c:/workspace/mlops_prac/ml_flow/mlruns/534871269345372772
+creation_time: 1760402847201
+experiment_id: '534871269345372772'
+last_update_time: 1760402847201
+lifecycle_stage: active
+name: diabetes_experiment2

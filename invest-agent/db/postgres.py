@@ -82,6 +82,8 @@ def ensure_schema(engine: "Engine") -> None:
                 """
                 CREATE TABLE IF NOT EXISTS startups (
                     id SERIAL PRIMARY KEY,
+                    created_at TIMESTAMP NOT NULL,
+                    updated_at TIMESTAMP NOT NULL,
                     domain TEXT,
                     query TEXT,
                     name TEXT UNIQUE,
@@ -93,18 +95,6 @@ def ensure_schema(engine: "Engine") -> None:
                     score INT,
                     rationale TEXT
                 );
-                """
-            )
-        )
-
-        # Backfill columns when table already existed with a different schema
-        conn.execute(
-            text(
-                """
-                ALTER TABLE startups
-                ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT NOW();
-                ALTER TABLE startups
-                ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT NOW();
                 """
             )
         )

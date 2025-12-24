@@ -1,8 +1,170 @@
+# Secrets and environment
 .env
 .env.*
-!.env.example
-node_modules/
-*.zip
-*.rar
-dist/
+*.env
+*.pem
+*.key
+*.p12
+*.crt
+*.cer
+credentials*.json
+service_account*.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.tox/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build/dist
 build/
+dist/
+*.egg-info/
+
+# Coverage
+.coverage*
+coverage.xml
+htmlcov/
+.cache/
+
+# IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and data outputs
+logs/
+log/
+*.log
+data/
+data_processed/
+outputs/
+artifacts/
+checkpoints/
+models/
+tmp/
+cache/
+*.db
+*.sqlite3
+*.csv
+*.tsv
+*.parquet
+
+# Playwright / browsers
+playwright/.cache/
+playwright/.local-*
+
+# Node
+node_modules/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.egg
+
+# ========================================
+# 추가로 발견된 제외 항목들
+# ========================================
+
+# 이미지 파일 (outputs는 이미 무시되지만 명시적으로 추가)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+*.bmp
+*.webp
+img/
+
+# Python 가상환경 (추가 패턴)
+.practice/
+lstm/
+mlops/
+demo-app/
+
+# macOS 메타데이터
+__MACOSX/
+
+# Windows 시스템 파일 추가
+NUL
+Desktop.ini
+
+# 에디터 임시 파일
+*.swp
+*.swo
+*.swn
+*~
+.*.sw[a-z]
+
+# Node.js 추가
+.npm/
+.yarn/
+yarn-error.log
+package-lock.json.bak
+
+# Python 추가
+*.pyd
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# 데이터베이스 파일 (추가)
+*.mv.db
+chroma.sqlite3
+
+# 빌드 및 컴파일 산출물 (Java)
+target/
+*.class
+*.jar
+!gradle-wrapper.jar
+
+# IDE 설정 추가
+*.iml
+.settings/
+.classpath
+.project
+.factorypath
+
+# 로그 및 임시 데이터
+*.log.*
+.temp/
+temp/
+
+# PDF 보고서 (필요시 주석 해제)
+# *.pdf
+
+# Embedded git repositories (subprojects)
+AutoRAG-tutorial/
+basic/pgvector/
+final_proejct_prac/backend-model/
+final_project/backend-model/
+final_project/frontend/
+final_project/model-service/
+fproject/backend-model/
+frontend/skala-stock-ui-practice/
+frontend/skala-vue/
+my-project/
+pgvector/
+pyenv-win/
+python/
+recruitment-dashboard/
+springbootexample/
+
+# Files with hardcoded API keys (security risk)
+mlops_prac/env
+basic/DB/cosine_Embeding.py
+skala-fastapi-rpt/pjt-main.py
+skala-fastapi-rpt/skala-fastapi-rpt/pjt-main.py

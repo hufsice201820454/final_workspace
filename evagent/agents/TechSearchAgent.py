@@ -1,23 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
 # -*- coding: utf-8 -*-
-"""
-TechSearchAgent v2 - OEM Only + LLM Evaluation + JSON Output
-
-Changes from v1:
-- OEM companies only
-- Added OpenAI LLM evaluation with 6-axis framework
-- Citation summarization via LLM
-- JSON output instead of HTML
-- New node: llm_evaluate
-
-LangGraph flow:
-    resolve_domain -> build_queries -> search -> dedupe_rank -> summarize -> llm_evaluate
-
-Requirements:
-    - TAVILY_API_KEY in environment
-    - OPENAI_API_KEY in environment
-"""
-
 from __future__ import annotations
 
 import os
@@ -35,10 +17,6 @@ except Exception:
             return fn
         return deco
 
-
-# ---------------------------------------------------------
-# Load env from ../.env
-# ---------------------------------------------------------
 def _load_env_from_dotenv() -> None:
     if os.getenv("TAVILY_API_KEY") and os.getenv("OPENAI_API_KEY"):
         return
@@ -59,13 +37,8 @@ def _load_env_from_dotenv() -> None:
     except Exception:
         pass
 
-
 _load_env_from_dotenv()
 
-
-# ---------------------------------------------------------
-# OEM companies only (from whitelist)
-# ---------------------------------------------------------
 COMPANY_CANON = {
     "Tesla": "tesla.com",
     "Rivian": "rivian.com",
@@ -78,10 +51,6 @@ COMPANY_CANON = {
     "Volkswagen": "volkswagen.com",
 }
 
-
-# ---------------------------------------------------------
-# Tavily helpers
-# ---------------------------------------------------------
 def _tavily_search(query: str, *, depth: str = "basic", include_domains: Optional[List[str]] = None, max_results: int = 8) -> Dict[str, Any]:
     """Call Tavily /search; return JSON dict (or {})."""
     api_key = os.getenv("TAVILY_API_KEY")
@@ -132,10 +101,6 @@ def _domain_from_url(url: str) -> str:
     except Exception:
         return ""
 
-
-# ---------------------------------------------------------
-# OpenAI helper
-# ---------------------------------------------------------
 def _call_openai(messages: List[Dict[str, str]], model: str = "gpt-4o-mini", temperature: float = 0.3) -> str:
     """Call OpenAI Chat API; return assistant message content."""
     api_key = os.getenv("OPENAI_API_KEY")
@@ -159,16 +124,10 @@ def _call_openai(messages: List[Dict[str, str]], model: str = "gpt-4o-mini", tem
     except Exception as e:
         return f"Error: {e}"
 
-
-# ---------------------------------------------------------
-# Tools
-# ---------------------------------------------------------
-@tool("TechDomainResolver")
+@tool("TechDomainResolver", description="Resolve official website domain for a company (OEM focus)")
 def TechDomainResolver(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Resolve the official website domain for a company.
-    payload: {"company": "Tesla"}
-    return: {"company": "Tesla", "domain": "tesla.com" | None}
+    """Input: {"company": str} -> Output: {"company": str, "domain": str|None}.
+    Resolve official domain using whitelist; fallback to Tavily search.
     """
     comp: str = payload.get("company", "").strip()
     if not comp:
@@ -194,12 +153,10 @@ def TechDomainResolver(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"company": comp, "domain": domains[0] if domains else None}
 
 
-@tool("TechQueryBuilder")
+@tool("TechQueryBuilder", description="Build OEM-specific technology query terms")
 def TechQueryBuilder(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Build OEM-specific query terms.
-    payload: {"company": "...", "company_type": "OEM"}
-    return: {"company": "...", "query_terms": [ ... ]}
+    """Input: {company, company_type} -> Output: {company, query_terms[]}.
+    Return generic EV tech-related query terms for OEMs.
     """
     terms = [
         "800V platform", "SiC inverter", "thermal management", "heat pump",
@@ -209,12 +166,10 @@ def TechQueryBuilder(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"company": payload.get("company"), "query_terms": terms}
 
 
-@tool("TechSearch")
+@tool("TechSearch", description="Search web via Tavily with optional domain priority; return hits and best answer")
 def TechSearch(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Domain-prioritized Tavily search.
-    payload: {"company": "...", "domain": "example.com", "query_terms": [...]}
-    return: {"hits": [{"title","url","content"}...], "answer": "..."}
+    """Input: {company, domain?, query_terms[]} -> Output: {hits[], answer}.
+    Executes Tavily search for each query; prefers hits from given domain.
     """
     company = payload.get("company") or ""
     domain = payload.get("domain")
@@ -239,12 +194,10 @@ def TechSearch(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"hits": all_hits, "answer": best_answer or ""}
 
 
-@tool("TechDeduperRanker")
+@tool("TechDeduperRanker", description="Dedupe and rank search hits by domain priority and heuristics")
 def TechDeduperRanker(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Dedupe & rank by domain priority.
-    payload: {"hits":[...], "domain":"example.com"}
-    return: {"hits":[...]}  (<= 12)
+    """Input: {hits[], domain?} -> Output: {hits[]} deduped and ranked.
+    Ranking prioritizes official domain, press/news paths, and concise titles.
     """
     hits: List[Dict[str, str]] = payload.get("hits", [])
     domain: Optional[str] = payload.get("domain")
@@ -269,12 +222,10 @@ def TechDeduperRanker(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"hits": ranked[:12]}
 
 
-@tool("TechSummarizer")
+@tool("TechSummarizer", description="Lightweight extractive summarizer for hits; produce bullets and citations")
 def TechSummarizer(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Lightweight extractive summary.
-    payload: {"company": "...", "answer": "...", "hits":[{"title","url","content"}]}
-    return: {"bullets":[...], "citations":[{"title","url","content"}]}
+    """Input: {company, answer?, hits[]} -> Output: {bullets[], citations[]}.
+    Extract cue-matching sentences; include top citations.
     """
     company = payload.get("company", "")
     answer = payload.get("answer") or ""
@@ -312,29 +263,10 @@ def TechSummarizer(payload: Dict[str, Any]) -> Dict[str, Any]:
     return {"bullets": bullets[:10], "citations": cits}
 
 
-@tool("LLMEvaluator")
+@tool("LLMEvaluator", description="OpenAI-based 6-axis evaluation (TRL/MRL/CRAAP/Materiality/ISSB/OTA) and citation summaries")
 def LLMEvaluator(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Use OpenAI to:
-    1. Evaluate 6-axis framework
-    2. Summarize each citation
-    
-    payload: {
-        "company": "...",
-        "bullets": [...],
-        "citations": [{"title","url","content"}]
-    }
-    return: {
-        "evaluation": {
-            "TRL": {"score": 0-5, "rationale": "...", "references": [...]},
-            "MRL": {"score": 0-5, "rationale": "...", "references": [...]},
-            "CRAAP": {"score": 0-5, "rationale": "...", "references": [...]},
-            "Materiality": {"score": 0-5, "rationale": "...", "references": [...]},
-            "ISSB": {"score": 0-5, "rationale": "...", "references": [...]},
-            "OTA_Compliance": {"score": 0-5, "rationale": "...", "references": [...]}
-        },
-        "citation_summaries": [{"title","url","summary"}]
-    }
+    """Input: {company, bullets[], citations[]} -> Output: {evaluation{}, citation_summaries[]}.
+    Uses OpenAI chat.completions to score 6 axes and summarize citations.
     """
     company = payload.get("company", "")
     bullets = payload.get("bullets", [])
@@ -428,10 +360,6 @@ Summary:"""
         "citation_summaries": citation_summaries
     }
 
-
-# ---------------------------------------------------------
-# State definition
-# ---------------------------------------------------------
 class TechState(TypedDict):
     company: str
     company_type: str
@@ -446,10 +374,6 @@ class TechState(TypedDict):
     citation_summaries: Optional[List[Dict[str, str]]]
     out_dir: str
 
-
-# ---------------------------------------------------------
-# Nodes
-# ---------------------------------------------------------
 def resolve_domain(state: TechState) -> TechState:
     r = TechDomainResolver.invoke({"payload": {"company": state["company"]}})
     new = state.copy()
@@ -513,10 +437,6 @@ def llm_evaluate(state: TechState) -> TechState:
     new["citation_summaries"] = r.get("citation_summaries", [])
     return new
 
-
-# ---------------------------------------------------------
-# Graph assembly
-# ---------------------------------------------------------
 def compile_tech_graph():
     from langgraph.graph import StateGraph
     g = StateGraph(TechState)
@@ -536,10 +456,6 @@ def compile_tech_graph():
     
     return g.compile()
 
-
-# ---------------------------------------------------------
-# Public runner
-# ---------------------------------------------------------
 def run_tech_agent(company: str, company_type: str = "OEM", out_dir: Optional[str] = None) -> Dict[str, Any]:
     compiled = compile_tech_graph()
     base_out = out_dir or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "outputs"))

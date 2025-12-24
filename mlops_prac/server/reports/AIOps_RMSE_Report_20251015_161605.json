@@ -1,0 +1,23 @@
+{
+  "metrics": {
+    "count": 17,
+    "mean_rmse": 1.236941231972787,
+    "median_rmse": 1.0454346214205337,
+    "std_rmse": 0.7733344398345094,
+    "min_rmse": 0.1748570360119477,
+    "max_rmse": 3.0473267298761164,
+    "head_mean": 1.3325249100758632,
+    "tail_mean": 0.9262942781377894,
+    "mean_shift": -0.40623063193807374,
+    "pct_change_vs_first": 427.26309871793705,
+    "pct_change_last5": 0.0,
+    "high_z_ratio_recent": 0.0,
+    "slope": -0.03776556027826112,
+    "drift_signals": [],
+    "last_timestamp": "2025-10-15 07:16:05",
+    "first_timestamp": "2025-10-15 06:06:01"
+  },
+  "docx": "C:\\workspace\\2025_MLOPS\\model_serving_win\\server\\reports\\AIOps_RMSE_Report_20251015_161605.docx",
+  "chart": "C:\\workspace\\2025_MLOPS\\model_serving_win\\server\\reports\\_assets\\rmse_series_20251015_161605.png",
+  "generated_at": "20251015_161605"
+}

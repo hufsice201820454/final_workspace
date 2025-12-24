@@ -108,7 +108,7 @@ def _parse_scopes(text: str) -> List[str]:
 # ---------------------------------
 # Tools
 # ---------------------------------
-@tool("GovESGSearch")
+@tool("GovESGSearch", description="Lookup government ESG/net-zero policies by region via Tavily")
 def GovESGSearch(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Lookup government ESG policies by region.
 
@@ -144,7 +144,7 @@ def GovESGSearch(payload: Dict[str, Any]) -> Dict[str, Any]:
             out[r] = {"policy": "N/A", "carbon_neutral": None}
     return out
 
-@tool("CorpESGSearch")
+@tool("CorpESGSearch", description="Summarize OEM corporate ESG targets (year, scope) via Tavily")
 def CorpESGSearch(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Summarize OEM corporate ESG targets for allowed companies via Tavily.
 
@@ -171,7 +171,7 @@ def CorpESGSearch(payload: Dict[str, Any]) -> Dict[str, Any]:
             res[comp] = {"target_year": None, "scope": [], "policy": "N/A"}
     return res
 
-@tool("ExternalRatings")
+@tool("ExternalRatings", description="Fetch external ESG ratings hints (MSCI/CDP) via Tavily search")
 def ExternalRatings(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Fetch external ESG ratings hints (MSCI/CDP) via Tavily search.
 

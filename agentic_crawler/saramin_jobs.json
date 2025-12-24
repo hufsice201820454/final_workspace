@@ -1,0 +1,212 @@
+{
+  "metadata": {
+    "total_jobs": 10,
+    "files_processed": 1,
+    "iterations": 1,
+    "errors_count": 0
+  },
+  "statistics": {
+    "by_experience": {
+      "신입·경력": 6,
+      "경력 2년↑": 2,
+      "경력 3년↑": 2
+    },
+    "by_location": {
+      "서울 강남구": 2,
+      "서울 마포구": 2,
+      "서울 강서구": 2,
+      "서울 중구": 2,
+      "서울 금천구": 2
+    },
+    "top_companies": {
+      "베스트테크(Best Tech)": 2,
+      "(주)스튜디오리얼라이브": 2,
+      "(주)이지스헬스케어": 2,
+      "(주)신한은행": 2,
+      "(주)케이앤웍스": 2
+    }
+  },
+  "jobs": [
+    {
+      "company": "베스트테크(Best Tech)",
+      "title": "웹 개발자 (React, Node.js)",
+      "deadline": "D-2",
+      "experience": "신입·경력",
+      "location": "서울 강남구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=51975740",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)스튜디오리얼라이브",
+      "title": "백엔드 개발자 (Python, Django)",
+      "deadline": "~11.16(일)",
+      "experience": "경력 2년↑",
+      "location": "서울 마포구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52138966",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)이지스헬스케어",
+      "title": "데이터 엔지니어",
+      "deadline": "~11.29(토)",
+      "experience": "신입·경력",
+      "location": "서울 강서구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52142561",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)신한은행",
+      "title": "AI/ML 엔지니어",
+      "deadline": "~11.12(수)",
+      "experience": "경력 3년↑",
+      "location": "서울 중구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52168070",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)케이앤웍스",
+      "title": "프론트엔드 개발자 (Vue.js)",
+      "deadline": "~11.11(화)",
+      "experience": "신입·경력",
+      "location": "서울 금천구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52178638",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "베스트테크(Best Tech)",
+      "title": "웹 개발자 (React, Node.js)",
+      "deadline": "D-2",
+      "experience": "신입·경력",
+      "location": "서울 강남구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=51975740",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)스튜디오리얼라이브",
+      "title": "백엔드 개발자 (Python, Django)",
+      "deadline": "~11.16(일)",
+      "experience": "경력 2년↑",
+      "location": "서울 마포구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52138966",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)이지스헬스케어",
+      "title": "데이터 엔지니어",
+      "deadline": "~11.29(토)",
+      "experience": "신입·경력",
+      "location": "서울 강서구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52142561",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)신한은행",
+      "title": "AI/ML 엔지니어",
+      "deadline": "~11.12(수)",
+      "experience": "경력 3년↑",
+      "location": "서울 중구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52168070",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    },
+    {
+      "company": "(주)케이앤웍스",
+      "title": "프론트엔드 개발자 (Vue.js)",
+      "deadline": "~11.11(화)",
+      "experience": "신입·경력",
+      "location": "서울 금천구",
+      "detail_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=52178638",
+      "skills": [
+        "Python",
+        "React",
+        "Node.js",
+        "Docker"
+      ],
+      "job_category": [
+        "백엔드 개발",
+        "웹 개발"
+      ]
+    }
+  ],
+  "errors": []
+}

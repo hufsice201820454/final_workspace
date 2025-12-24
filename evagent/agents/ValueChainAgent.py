@@ -1,55 +1,19 @@
 ﻿# -*- coding: utf-8 -*-
 # -*- coding: utf-8 -*-
-"""
-ValuechainAgent (LangGraph)
-
-- Loads OEM and supplier plant CSVs
-- Plots world maps for OEM plants and suppliers (battery/HVAC)
-- For each OEM plant, counts suppliers within 66km and 140km
-- Generates structured JIT analysis for LLM evaluation
-- Emits results to state so upstream agents (Supervisor) can consume
-
-Assumptions about CSVs (robust column inference):
-- ev_factories_full_with_status.csv: OEM plants
-- ev_battery_suppliers_plants_status.csv: Battery supplier plants
-- HVAC_Supplier_Plants_FINAL.csv: HVAC supplier plants
-
-Each CSV should include latitude/longitude columns. Accepted column names (case-insensitive):
-  lat: ["lat", "latitude", "y", "y_coord"]
-  lon: ["lon", "lng", "longitude", "x", "x_coord"]
-Optional columns used if present: ["company", "oem", "city", "country", "status", "plant_name", "type"]
-
-Outputs saved under `outputs/` by default:
-- map_oem_suppliers.png (plotly static map image)
-- jit_analysis.json (structured JIT scores for LLM)
-
-Author: ValueChain Agent skeleton for EV project
-"""
 from __future__ import annotations
-
 import os
 import json
 import math
 from typing import Dict, Optional, TypedDict, Any, List
 import time
-
 import pandas as pd
-
-try:
-    import plotly.express as px  # lightweight world map
-except Exception:
-    px = None
-
-# -------------------------
-# Utilities
-# -------------------------
+import plotly.express as px  # lightweight world map
 
 LAT_CANDIDATES = ["lat", "latitude", "y", "y_coord"]
 LON_CANDIDATES = ["lon", "lng", "longitude", "x", "x_coord"]
 CITY_CANDIDATES = ["city", "city_name", "location", "plant_city"]
 COUNTRY_CANDIDATES = ["country", "nation", "country_name"]
 PLANT_CANDIDATES = ["plant", "plant_name", "facility"]
-
 
 def _infer_coord_columns(df: pd.DataFrame) -> tuple[str, str]:
     cols = {c.lower(): c for c in df.columns}
@@ -74,11 +38,6 @@ def _ensure_latlon(
     cache_path: Optional[str] = None,
     throttle_sec: float = 1.0,
 ) -> pd.DataFrame:
-    """Ensure DataFrame has lat/lon. If missing, geocode using City/Country (and Plant if present).
-
-    Uses OpenStreetMap Nominatim via geopy (if installed) and optionally caches results.
-    """
-    # Already has coordinates
     try:
         _infer_coord_columns(df)
         return df
@@ -191,10 +150,6 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return R * c
 
-
-# -------------------------
-# LangChain Tool stubs (callable utilities)
-# -------------------------
 try:
     from langchain.tools import tool
 except Exception:
@@ -205,21 +160,9 @@ except Exception:
         return deco
 
 
-@tool("visualization_tool")
+@tool("visualization_tool", description="Create plotly scatter_geo map PNG for OEM and supplier plants")
 def visualization_tool(payload: Dict[str, Any]) -> str:
-    """Create plotly scatter_geo maps as PNG. payload keys:
-    {
-      "oem_df": DataFrame | DataFrame.to_json(),
-      "supplier_df": DataFrame | DataFrame.to_json(),
-      "out_dir": str
-    }
-    Returns output PNG path for combined map.
-    """
-    if px is None:
-        return "plotly_not_installed"
-
     out_dir = payload.get("out_dir", "outputs")
-    # Resolve relative paths to the project folder (evagent/..)
     base_dir = os.path.dirname(os.path.abspath(__file__))
     if not os.path.isabs(out_dir):
         out_dir = os.path.normpath(os.path.join(base_dir, "..", out_dir))
@@ -228,13 +171,11 @@ def visualization_tool(payload: Dict[str, Any]) -> str:
     oem_df = pd.read_json(payload["oem_df"]) if isinstance(payload.get("oem_df"), str) else payload["oem_df"]
     supplier_df = pd.read_json(payload["supplier_df"]) if isinstance(payload.get("supplier_df"), str) else payload["supplier_df"]
 
-    # Normalize coordinate column names to 'lat' and 'lon'
     o_lat, o_lon = _infer_coord_columns(oem_df)
     s_lat, s_lon = _infer_coord_columns(supplier_df)
     oem_df = oem_df.rename(columns={o_lat: "lat", o_lon: "lon"}).copy()
     supplier_df = supplier_df.rename(columns={s_lat: "lat", s_lon: "lon"}).copy()
 
-    # Mark categories for color: OEM vs Battery vs HVAC
     oem_df["series"] = "OEM"
     seg = supplier_df.get("_seg")
     supplier_df["series"] = seg.where(seg.isin(["battery", "hvac"]) , "Supplier").map({
@@ -268,19 +209,15 @@ def visualization_tool(payload: Dict[str, Any]) -> str:
     fig.update_layout(showlegend=True, legend_title_text="Category",
                       legend=dict(orientation="h", y=-0.1))
 
-    # Export PNG only
     png_path = os.path.join(out_dir, "map_oem_suppliers.png")
     try:
-        # Try write_image first (requires kaleido)
         fig.write_image(png_path, format="png", width=1920, height=1080, scale=2, engine="kaleido")
     except Exception as e:
-        # Fallback to to_image
         try:
             img_bytes = fig.to_image(format="png", width=1920, height=1080, scale=2)
             with open(png_path, "wb") as f:
                 f.write(img_bytes)
         except Exception as e2:
-            # If both fail, raise informative error
             raise RuntimeError(
                 f"Failed to export PNG. Install kaleido: pip install kaleido\n"
                 f"write_image error: {e}\n"
@@ -291,10 +228,6 @@ def visualization_tool(payload: Dict[str, Any]) -> str:
 
 
 def generate_jit_analysis(counts: Dict[str, Dict[str, int]], out_dir: str) -> Dict[str, Any]:
-    """
-    Convert raw supplier counts into clean structured format for LLM consumption.
-    Count values are used directly as scores.
-    """
     companies = []
     for name, data in sorted(counts.items()):
         companies.append({
@@ -316,10 +249,6 @@ def generate_jit_analysis(counts: Dict[str, Dict[str, int]], out_dir: str) -> Di
     
     return analysis
 
-
-# -------------------------
-# LLM Evaluation Chain
-# -------------------------
 
 JIT_EVALUATION_PROMPT = """You are a supply chain data analyst. You will receive supplier proximity data for electric vehicle manufacturers.
 
@@ -351,10 +280,6 @@ Do not add interpretations, ratings, or evaluations. Just present the counts as 
 
 
 def evaluate_jit_with_llm(jit_analysis: Dict[str, Any], llm=None) -> Dict[str, Any]:
-    """
-    Format JIT data using LLM (or return counts directly if LLM unavailable).
-    Counts are used as-is as scores.
-    """
     if llm is None:
         # Return counts directly as scores
         return _format_jit_scores(jit_analysis)
@@ -387,7 +312,6 @@ def evaluate_jit_with_llm(jit_analysis: Dict[str, Any], llm=None) -> Dict[str, A
 
 
 def _format_jit_scores(jit_analysis: Dict[str, Any]) -> Dict[str, Any]:
-    """Direct format: use counts as scores"""
     companies = []
     for company in jit_analysis["companies"]:
         companies.append({
@@ -398,17 +322,7 @@ def _format_jit_scores(jit_analysis: Dict[str, Any]) -> Dict[str, Any]:
     
     return {"companies": companies}
 
-
-# -------------------------
-# LangGraph State & Nodes
-# -------------------------
-
 def _default_data_dir() -> str:
-    """Resolve the project's data directory relative to this file.
-    evagent/
-      agents/ValuechainAgent.py  <-- this file
-      data/                      <-- target folder
-    """
     base_dir = os.path.dirname(os.path.abspath(__file__))
     return os.path.normpath(os.path.join(base_dir, "..", "data"))
 
@@ -427,9 +341,6 @@ class VCState(TypedDict):
     map_path: Optional[str]
     thresholds_km: Dict[str, float]  # {"near": 66, "region": 140}
     llm: Optional[Any]  # Optional LLM for evaluation
-
-
-# ---- Nodes ----
 
 def load_csvs(state: VCState) -> VCState:
     # Resolve data_dir robustly (fallback to project-relative data/)
@@ -532,7 +443,6 @@ def count_suppliers(state: VCState) -> VCState:
 
     results: Dict[str, Dict[str, int]] = {}
 
-    # Pre-extract supplier coordinates for speed
     sup_coords = supplier_df[[s_lat, s_lon]].to_numpy()
 
     for idx, row in oem_df.iterrows():
@@ -542,7 +452,6 @@ def count_suppliers(state: VCState) -> VCState:
         c66 = 0; c140 = 0
         for lat2, lon2 in sup_coords:
             try:
-                # correct argument order: (lat1, lon1, lat2, lon2)
                 d = haversine_km(lat1, lon1, float(lat2), float(lon2))
             except Exception:
                 continue
@@ -591,11 +500,6 @@ def evaluate_with_llm(state: VCState) -> VCState:
     new["jit_evaluation"] = evaluation
     return new
 
-
-# -------------------------
-# LangGraph assembly
-# -------------------------
-
 def compile_valuechain_graph() -> "CompiledGraph":
     from langgraph.graph import StateGraph
 
@@ -615,23 +519,12 @@ def compile_valuechain_graph() -> "CompiledGraph":
 
     return graph.compile()
 
-
-# -------------------------
-# Public run helper
-# -------------------------
-
 def run_valuechain_agent(
     data_dir: Optional[str] = None,
     out_dir: Optional[str] = None,
     thresholds_km: Optional[Dict[str, float]] = None,
     llm = None
 ) -> Dict[str, Any]:
-    """Run the ValueChain agent pipeline step-by-step and return summary.
-
-    If `data_dir` is None, it auto-resolves to <project>/data next to this file.
-    If `out_dir` is None, it defaults to <project>/outputs.
-    If `llm` is None, attempts to use ChatOpenAI with gpt-4o-mini.
-    """
     resolved_data = data_dir or _default_data_dir()
     base_dir = os.path.dirname(os.path.abspath(__file__))
     resolved_out = out_dir or os.path.normpath(os.path.join(base_dir, "..", "outputs"))
@@ -661,7 +554,6 @@ def run_valuechain_agent(
         "jit_analysis": final_state.get("jit_analysis", {}),
         "jit_evaluation": final_state.get("jit_evaluation", {}),
     }
-
 
 if __name__ == "__main__":
     summary = run_valuechain_agent()

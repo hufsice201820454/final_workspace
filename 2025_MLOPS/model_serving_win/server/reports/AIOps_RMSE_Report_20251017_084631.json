@@ -1,0 +1,25 @@
+{
+  "metrics": {
+    "count": 3,
+    "mean_rmse": 0.7646900379812142,
+    "median_rmse": 0.7152271950007233,
+    "std_rmse": 0.08567215712901197,
+    "min_rmse": 0.7152271950007233,
+    "max_rmse": 0.8636157239421962,
+    "head_mean": 0.7152271950007233,
+    "tail_mean": 0.8636157239421962,
+    "mean_shift": 0.14838852894147292,
+    "pct_change_vs_first": 20.74704789907386,
+    "pct_change_last5": null,
+    "high_z_ratio_recent": 0.0,
+    "slope": 0.07419426547073646,
+    "drift_signals": [
+      "시간 경과에 따른 RMSE 상승 추세(양의 기울기) 관찰."
+    ],
+    "last_timestamp": "2025-10-16 23:46:28",
+    "first_timestamp": "2025-10-16 23:46:28"
+  },
+  "docx": "C:\\workspace\\2025_MLOPS\\model_serving_win\\server\\reports\\AIOps_RMSE_Report_20251017_084631.docx",
+  "chart": "C:\\workspace\\2025_MLOPS\\model_serving_win\\server\\reports\\_assets\\rmse_series_20251017_084631.png",
+  "generated_at": "20251017_084631"
+}
